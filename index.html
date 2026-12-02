@@ -316,6 +316,16 @@ ol li i{width:30px;height:30px;border-radius:50%;background:var(--c);color:var(-
 #lb .lbb button[disabled]{opacity:.35}
 #lb .lbb button.sure{background:#E0352B;border-color:#E0352B;color:#FFF}
 #lb .lbn{font-size:13px;color:#FFE3CC;letter-spacing:.1em}
+#lb img{max-height:54vh!important}
+#lb .lbcm{width:min(92vw,620px);background:#FFFBF3;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;box-shadow:0 14px 30px rgba(0,0,0,.3)}
+#lb .lbcm label{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;letter-spacing:.12em;color:#B8471F}
+#lb .lbcm label span{font-weight:500;letter-spacing:0;color:#557A22;opacity:0;transition:opacity .3s}
+#lb .lbcm label span.on{opacity:1}
+#lb .lbcm textarea{width:100%;box-sizing:border-box;min-height:84px;max-height:28vh;resize:vertical;border:1.5px solid #EEDCC2;border-radius:10px;background:#FFF;color:#2B1A12;font:16px/1.45 'Work Sans',sans-serif;padding:10px 12px;outline:none}
+#lb .lbcm textarea:focus{border-color:#C8432B}
+#lb .lbcm textarea::placeholder{color:#B8A794}
+.pol .cmi{position:absolute;left:12px;top:12px;width:28px;height:28px;border-radius:50%;background:#FFFBF3;color:#B8471F;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.pol .cmi[hidden]{display:none}
 /* gezinme */
 nav{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px;box-shadow:0 8px 28px rgba(0,0,0,.18);z-index:5;max-width:calc(100vw - 24px)}
 nav button{border:0;background:transparent;border-radius:999px;min-width:44px;height:44px;display:flex;align-items:center;justify-content:center}
@@ -463,8 +473,8 @@ const PH={};const ROT=[-3,2.5,-1.5,3,-2,1.5];
 const norm=v=>!v?[]:Array.isArray(v)?v:[typeof v==='string'?{src:v,note:''}:{src:v.src,note:v.note||''}];
 const CAM='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/><path d="M19 3v4M17 5h4"/></svg>';
 const addBox=(id,big)=>`<label class="padd">${CAM}<input type="file" accept="image/*" multiple hidden data-add="${id}">${PH[id].length?'Bir tane daha':'Fotoğraf ekle'}<small>${PH[id].length?'Başka bir seferin<br>fotoğrafı':'Yaptıysan kendi<br>tabağının fotoğrafı'}</small></label>`;
-const polHtml=(id,i)=>`<div class="pol" data-pid="${id}" data-i="${i}" style="--r:${ROT[i%ROT.length]}deg"><img alt="Fotoğraf ${i+1}"><input class="pcap" data-pid="${id}" data-i="${i}" type="text" maxlength="40" placeholder="tarih yaz…" aria-label="Fotoğrafın altına not ya da tarih"></div>`;
-const fillPols=(root,id)=>root.querySelectorAll(`.pol[data-pid="${id}"]`).forEach(p=>{const it=PH[id][+p.dataset.i];if(!it)return;p.querySelector('img').src=it.src;const c=p.querySelector('.pcap');if(c&&document.activeElement!==c)c.value=it.note||''});
+const polHtml=(id,i)=>`<div class="pol" data-pid="${id}" data-i="${i}" style="--r:${ROT[i%ROT.length]}deg"><img alt="Fotoğraf ${i+1}"><span class="cmi" hidden title="Yorum var"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14v10H9l-4 4z"/></svg></span><input class="pcap" data-pid="${id}" data-i="${i}" type="text" maxlength="40" placeholder="tarih yaz…" aria-label="Fotoğrafın altına not ya da tarih"></div>`;
+const fillPols=(root,id)=>root.querySelectorAll(`.pol[data-pid="${id}"]`).forEach(p=>{const it=PH[id][+p.dataset.i];if(!it)return;p.querySelector('img').src=it.src;const ci=p.querySelector('.cmi');if(ci)ci.hidden=!(it.comment&&it.comment.trim());const c=p.querySelector('.pcap');if(c&&document.activeElement!==c)c.value=it.note||''});
 const renderPh=id=>{const a=PH[id]||[],n=a.length;
  document.querySelectorAll(`.phs[data-phs="${id}"]`).forEach(h=>{let html='';
   if(n<=3)html=a.map((_,i)=>polHtml(id,i)).join('');
@@ -483,13 +493,14 @@ const closeGal=()=>{const g=document.getElementById('gal');g&&g.remove()};
 const openLB=(id,i,fromEl)=>{const a=PH[id];if(!a||!a[i])return;let cur=i;const from=fromEl&&fromEl.getBoundingClientRect();
  const d=document.createElement('div');d.id='lb';d.setAttribute('role','dialog');d.setAttribute('aria-label','Fotoğraf');
  const X=(p,l)=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>${l||''}`;
- d.innerHTML=`<div class="lbp"><img alt=""><div class="lbc"></div></div><div class="lbn"></div><div class="lbb"><button class="pv" aria-label="Önceki">${X('<path d="M15 5l-7 7 7 7"/>')}</button><button class="chg">${X('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>','Değiştir')}</button><button class="del">${X('<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>','Sil')}</button><button class="pri cls">${X('<path d="M6 6l12 12M18 6L6 18"/>','Kapat')}</button><button class="nx" aria-label="Sonraki">${X('<path d="M9 5l7 7-7 7"/>')}</button></div><input type="file" accept="image/*" hidden class="rep">`;
- const upd=()=>{const it=PH[id][cur];d.querySelector('img').src=it.src;d.querySelector('.lbc').textContent=it.note||'';d.querySelector('.lbn').textContent=PH[id].length>1?`${cur+1} / ${PH[id].length}`:'';d.querySelector('.pv').disabled=cur===0;d.querySelector('.nx').disabled=cur>=PH[id].length-1;const de=d.querySelector('.del');de.classList.remove('sure');de.lastChild.textContent='Sil'};
+ d.innerHTML=`<div class="lbp"><img alt=""><div class="lbc"></div></div><div class="lbcm"><label for="lbta">YORUM · NOTLARIM <span>Kaydedildi</span></label><textarea id="lbta" placeholder="Nasıl oldu? Bir dahakine neyi farklı yaparsın, kim beğendi…"></textarea></div><div class="lbn"></div><div class="lbb"><button class="pv" aria-label="Önceki">${X('<path d="M15 5l-7 7 7 7"/>')}</button><button class="chg">${X('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>','Değiştir')}</button><button class="del">${X('<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>','Sil')}</button><button class="pri cls">${X('<path d="M6 6l12 12M18 6L6 18"/>','Kapat')}</button><button class="nx" aria-label="Sonraki">${X('<path d="M9 5l7 7-7 7"/>')}</button></div><input type="file" accept="image/*" hidden class="rep">`;
+ const upd=()=>{const it=PH[id][cur];d.querySelector('img').src=it.src;d.querySelector('.lbc').textContent=it.note||'';d.querySelector('.lbn').textContent=PH[id].length>1?`${cur+1} / ${PH[id].length}`:'';d.querySelector('.pv').disabled=cur===0;d.querySelector('.nx').disabled=cur>=PH[id].length-1;const de=d.querySelector('.del');de.classList.remove('sure');de.lastChild.textContent='Sil';const ta=d.querySelector('textarea');ta.value=it.comment||''};
  document.body.appendChild(d);upd();
+ const ta=d.querySelector('textarea'),sv=d.querySelector('.lbcm label span');let tt=0;ta.addEventListener('input',()=>{const it=PH[id][cur];if(!it)return;it.comment=ta.value;clearTimeout(tt);tt=setTimeout(()=>{saveId(id);renderPh(id);sv.classList.add('on');setTimeout(()=>sv.classList.remove('on'),1200)},500)});
  const p=d.querySelector('.lbp');if(from&&!calm){const to=p.getBoundingClientRect();p.animate([{transform:`translate(${from.left+from.width/2-(to.left+to.width/2)}px,${from.top+from.height/2-(to.top+to.height/2)}px) scale(${from.width/to.width}) rotate(-3deg)`,opacity:.6},{transform:'none',opacity:1}],{duration:360,easing:'cubic-bezier(.2,.9,.3,1.1)'})}
  const close=()=>{removeEventListener('keydown',kf);if(calm){d.remove();return}d.animate([{opacity:1},{opacity:0}],{duration:180}).onfinish=()=>d.remove()};
  const step=k=>{const n=cur+k;if(n<0||n>=PH[id].length)return;cur=n;upd();if(!calm)p.animate([{opacity:.3,transform:`translateX(${k*30}px)`},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'})};
- const kf=e=>{if(e.key==='Escape')close();if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)};addEventListener('keydown',kf);
+ const kf=e=>{if(e.key==='Escape')close();if(e.target&&e.target.tagName==='TEXTAREA')return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)};addEventListener('keydown',kf);
  let sx=null;p.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});p.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(dx<-50)step(1);if(dx>50)step(-1)},{passive:true});
  d.querySelector('.rep').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{PH[id][cur].src=await shrink(f);PH[id][cur].t=Date.now();upd();renderPh(id);saveId(id)}catch(err){}e.target.value=''});
  d.addEventListener('click',e=>{if(e.target.closest('.pv'))return step(-1);if(e.target.closest('.nx'))return step(1);if(e.target.closest('.chg'))return d.querySelector('.rep').click();
